@@ -1,0 +1,109 @@
+/* The platform as a tree: root, groups, modules, pages. Branches are drawn with borders. */
+.ia { padding: var(--case-space-24) var(--case-space-16); border-radius: var(--case-radius-sm); background: var(--case-surface); }
+.tree { display: flex; flex-direction: column; align-items: center; }
+.root, .groupName { margin: 0; font-family: var(--case-font-heading); text-transform: uppercase; text-align: center; border-radius: var(--case-radius-sm); }
+.root { padding: var(--case-space-16) var(--case-space-32); background: var(--case-ink); color: var(--case-white); font-size: var(--case-text-16); }
+.groupName { padding: var(--case-space-8) var(--case-space-16); border: var(--case-border-width) solid var(--case-ink); background: var(--case-white); color: var(--case-ink); font-size: var(--case-text-14); white-space: nowrap; }
+.branches { position: relative; display: flex; align-items: flex-start; align-self: stretch; margin: 0; padding: var(--case-space-24) 0 0; list-style: none; }
+/* the stem coming down from the node above */
+.branches::before { content: ''; position: absolute; top: 0; left: 50%; height: var(--case-space-24); border-left: var(--case-border-width) solid var(--case-ink); }
+.branches > li { position: relative; display: flex; flex-direction: column; align-items: center; flex-basis: 0; min-width: 0; padding: var(--case-space-24) var(--case-space-4) 0; }
+/* the bar joining the siblings, and the drop into each */
+.branches > li::before { content: ''; position: absolute; top: 0; left: 0; right: 0; border-top: var(--case-border-width) solid var(--case-ink); }
+.branches > li::after { content: ''; position: absolute; top: 0; left: 50%; height: var(--case-space-24); border-left: var(--case-border-width) solid var(--case-ink); }
+.branches > li:first-child::before { left: 50%; }
+.branches > li:last-child::before { right: 50%; }
+.module { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--case-space-4); box-sizing: border-box; align-self: stretch; min-height: var(--case-space-64); padding: var(--case-space-8) var(--case-space-4); border: var(--case-border-width) solid var(--case-line); border-radius: var(--case-radius-sm); background: var(--case-white); text-align: center; }
+.main { border: var(--case-focus-width) solid var(--case-flow-link); }
+.moduleName { margin: 0; font-size: var(--case-text-14); font-weight: var(--case-weight-strong); line-height: 1.3; color: var(--case-ink); }
+.module em { font-style: normal; font-family: var(--case-font-heading); font-size: var(--case-text-12); text-transform: uppercase; padding: 0 var(--case-space-8); border-radius: var(--case-radius-sm); }
+.new { background: var(--case-flow-link); color: var(--case-white); }
+.rebuilt { background: var(--case-surface); color: var(--case-ink); }
+/* a module's pages hang off one trunk */
+.leaves { align-self: stretch; margin: 0 0 0 var(--case-space-8); padding: 0; list-style: none; }
+.leaves li { position: relative; padding: var(--case-space-8) 0 0 var(--case-space-8); }
+.leaves li::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; border-left: var(--case-border-width) solid var(--case-faded); }
+.leaves li:last-child::before { bottom: auto; height: calc(var(--case-space-8) + var(--case-space-16)); }
+.leaves li::after { content: ''; position: absolute; top: calc(var(--case-space-8) + var(--case-space-16)); left: 0; width: var(--case-space-8); border-top: var(--case-border-width) solid var(--case-faded); }
+.leaves span { display: block; min-height: var(--case-space-32); box-sizing: border-box; padding: var(--case-space-4) var(--case-space-4); border-radius: var(--case-radius-sm); background: var(--case-white); font-size: var(--case-text-12); line-height: 1.4; color: var(--case-copy); overflow-wrap: anywhere; }
+.mainLeaves span { color: var(--case-flow-link); }
+/* Too narrow to spread out: the same tree, one branch under another. */
+@media (max-width: 1099px) {
+  .tree { align-items: stretch; }
+  .branches { display: block; padding: 0 0 0 var(--case-space-8); }
+  .branches::before { display: none; }
+  .branches > li { display: block; padding: var(--case-space-16) 0 0 var(--case-space-16); }
+  .branches > li::before, .branches > li:first-child::before { top: 0; bottom: 0; left: 0; right: auto; border-top: 0; border-left: var(--case-border-width) solid var(--case-ink); }
+  .branches > li:last-child::before { right: auto; bottom: auto; height: calc(var(--case-space-16) * 2); }
+  .branches > li::after { top: calc(var(--case-space-16) * 2); left: 0; width: var(--case-space-16); height: 0; border-left: 0; border-top: var(--case-border-width) solid var(--case-ink); }
+  .groupName { display: inline-block; }
+  .module { flex-direction: row; justify-content: space-between; min-height: 0; padding: var(--case-space-8) var(--case-space-16); }
+}
+@media (max-width: 900px) {
+}
+
+/* The three ways to buy: one button each, above the swimlane it shows. */
+.ways { display: flex; flex-wrap: wrap; gap: var(--case-space-8); }
+
+/* The search step by step: what changed on the left, the screen on the right. */
+.steps { display: flex; flex-direction: column; gap: var(--case-space-32); margin: 0; padding: 0; list-style: none; }
+.steps > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; gap: var(--case-space-32); padding-top: var(--case-space-32); border-top: var(--case-border-width) solid var(--case-line); }
+.steps p { margin: 0; font-size: var(--case-text-16); line-height: 1.6; color: var(--case-copy); }
+.steps .stepNumber { display: grid; place-items: center; width: var(--case-space-32); height: var(--case-space-32); margin-bottom: var(--case-space-16); border-radius: 50%; background: var(--case-ink); color: var(--case-white); font-family: var(--case-font-heading); font-size: var(--case-text-14); }
+.steps .need { margin-bottom: var(--case-space-8); font-weight: var(--case-weight-strong); color: var(--case-ink); }
+.steps img { display: block; width: 100%; height: auto; border: var(--case-border-width) solid var(--case-line); border-radius: var(--case-radius-sm); }
+/* What is typed, and what it finds. */
+.examples { display: flex; flex-direction: column; gap: var(--case-space-8); margin: 0; padding: var(--case-space-16); list-style: none; border-radius: var(--case-radius-sm); background: var(--case-surface); }
+.examples li { display: grid; grid-template-columns: minmax(0, 2fr) auto minmax(0, 3fr); align-items: center; gap: var(--case-space-16); color: var(--case-muted); }
+.typed { display: flex; align-items: center; gap: var(--case-space-8); min-width: 0; padding: var(--case-space-8) var(--case-space-16); border: var(--case-border-width) solid var(--case-line); border-radius: var(--case-radius-sm); background: var(--case-white); color: var(--case-ink); font-size: var(--case-text-16); overflow-wrap: anywhere; }
+.typed svg { flex-shrink: 0; color: var(--case-muted); }
+.found { display: flex; flex-direction: column; min-width: 0; color: var(--case-ink); font-size: var(--case-text-14); line-height: 1.6; }
+.found strong { font-weight: var(--case-weight-strong); }
+.found small { color: var(--case-muted); font-size: var(--case-text-12); }
+@media (max-width: 900px) {
+  .steps > li { grid-template-columns: minmax(0, 1fr); gap: var(--case-space-16); }
+}
+/* on a phone the result sits under what was typed */
+@media (max-width: 640px) {
+  .examples li { grid-template-columns: minmax(0, 1fr); gap: var(--case-space-4); padding-bottom: var(--case-space-8); }
+  .examples li > svg { display: none; }
+}
+
+/* Where it started, beside where it is now. */
+.beforeNow { width: 100%; border-collapse: collapse; text-align: left; font-size: var(--case-text-16); line-height: 1.6; }
+.beforeNow th, .beforeNow td { padding: var(--case-space-16); border-bottom: var(--case-border-width) solid var(--case-line); text-align: left; vertical-align: top; }
+.beforeNow thead th { font-family: var(--case-font-heading); font-size: var(--case-text-12); font-weight: var(--case-weight-regular); text-transform: uppercase; color: var(--case-muted); }
+.beforeNow tbody th { width: 20%; font-weight: var(--case-weight-strong); color: var(--case-ink); }
+.beforeNow td { width: 40%; color: var(--case-muted); }
+.beforeNow td:last-child { background: var(--case-surface); color: var(--case-ink); }
+/* on a phone each area stacks: its name, then before and now */
+@media (max-width: 640px) {
+  .beforeNow, .beforeNow tbody, .beforeNow tr, .beforeNow th, .beforeNow td { display: block; width: auto; }
+  .beforeNow thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .beforeNow tr { padding-bottom: var(--case-space-16); }
+  .beforeNow tbody th { width: auto; border-bottom: 0; padding: var(--case-space-8) 0; }
+  .beforeNow td { width: auto; border-bottom: 0; padding: var(--case-space-8) var(--case-space-16); }
+  .beforeNow td::before { content: attr(data-label); display: block; font-family: var(--case-font-heading); font-size: var(--case-text-12); text-transform: uppercase; color: var(--case-muted); }
+}
+
+/* The arrow on a button that opens a demo turns once it is open. */
+.chevron { flex-shrink: 0; width: var(--case-space-24); height: var(--case-space-24); transition: transform var(--case-motion-fast) var(--case-ease); }
+button[aria-expanded='true'] > .chevron { transform: rotate(180deg); }
+
+/* Research: what each step was done with, and what came out of it. */
+.shown { min-width: 0; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--case-space-16); }
+.principles { padding: var(--case-space-24); border-radius: var(--case-radius-sm); background: var(--case-surface); }
+.principles p { margin: 0 0 var(--case-space-16); font-size: var(--case-text-16); font-weight: var(--case-weight-strong); color: var(--case-ink); }
+.principles ul { display: flex; flex-wrap: wrap; gap: var(--case-space-8); margin: 0; padding: 0; list-style: none; }
+.principles li { padding: var(--case-space-8) var(--case-space-16); border-radius: var(--case-radius-sm); background: var(--case-white); font-size: var(--case-text-14); color: var(--case-copy); }
+@media (max-width: 640px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+}
+/* two pictures of one step, side by side at the same height */
+.interviews { display: grid; grid-template-columns: minmax(0, 506fr) minmax(0, 823fr); gap: var(--case-space-16); }
+@media (max-width: 640px) {
+  .interviews { grid-template-columns: minmax(0, 1fr); }
+}
+.feedback { margin: 0; padding: var(--case-space-32) 0; border-top: var(--case-border-width) solid var(--case-line); font-size: var(--case-text-16); line-height: 1.6; color: var(--case-copy); }
+.feedback strong { font-weight: var(--case-weight-strong); color: var(--case-ink); }

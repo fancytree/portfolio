@@ -15,6 +15,8 @@ export type Note = {
   side: 'top' | 'right' | 'bottom';
   /** For a note on top: its text ends at the line instead of starting there. */
   endAtLine?: boolean;
+  /** For a note on the right: the height its line leaves the box at, if not the middle. */
+  lineY?: number;
 };
 
 // The drawing everything is laid out on: the screenshot, room to its right, and room
@@ -26,10 +28,10 @@ const RIGHT_AT = 1492;
 
 const pc = (v: number, of: number) => `${(v / of) * 100}%`;
 
-function place({ box: [x, y, w, h], side, endAtLine }: Note, top: number, H: number) {
+function place({ box: [x, y, w, h], side, endAtLine, lineY }: Note, top: number, H: number) {
   const cx = x + w / 2;
   if (side === 'right') {
-    const cy = y + h / 2 + top;
+    const cy = (lineY ?? y + h / 2) + top;
     return { line: [x + w, cy, RIGHT_AT - 8, cy], at: { left: pc(RIGHT_AT, W), top: pc(cy - 34, H), width: pc(W - RIGHT_AT, W) } };
   }
   if (side === 'bottom') {
@@ -41,7 +43,7 @@ function place({ box: [x, y, w, h], side, endAtLine }: Note, top: number, H: num
 }
 
 export default function AnnotatedShot({ src, alt, notes, caption, tour }: {
-  src: string; alt: string; notes: readonly Note[]; caption: string;
+  src: string; alt: string; notes: readonly Note[]; caption?: string;
   /** Set when the guided tour stops here: it frames the screen alone. */
   tour?: string;
 }) {
@@ -82,7 +84,7 @@ export default function AnnotatedShot({ src, alt, notes, caption, tour }: {
           ))}
         </ul>
       </div>
-      <figcaption>{caption}</figcaption>
+      {caption && <figcaption>{caption}</figcaption>}
     </figure>
   );
 }

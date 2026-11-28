@@ -52,7 +52,7 @@ export const productProjects: WorkProject[] = [
     coverDevice: 'interface',
     coverAccent: '#2274ff',
     coverMotif: 'beauty',
-    href: '/projects/def-erp-kit',
+    href: '/projects/def-erp-decisions',
   },
   {
     title: 'DEF Mini Program',

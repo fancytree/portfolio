@@ -77,7 +77,7 @@ export default function DefMiniProgramKitPage() {
           }}
         />
         <CaseChapter label="01 / The problem" title="Our buyers are businesses. The store treated them like shoppers.">
-          <CaseProse><p>DEF sells to salons, barbers and nail studios. Its mini program was shaped like a consumer shop, and <a href="/projects/def-erp-kit">my first rebuild kept that layout</a> to launch quickly.</p></CaseProse>
+          <CaseProse><p>DEF sells to salons, barbers and nail studios. Its mini program was shaped like a consumer shop, and <a href="/projects/def-erp-decisions">my first rebuild kept that layout</a> to launch quickly.</p></CaseProse>
           <div className={layout.split}>
             <CaseFigure caption="Before · Home, the Categories tab and a product page, on demonstration data.">
               <Compare columns={3} label="Previous home, categories and product page" items={[

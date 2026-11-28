@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 // homepage's own cover frame, so a project looks the same wherever it is listed.
 const COVERS: Record<string, () => React.JSX.Element> = {
   "/projects/procurement-agent-decisions": ProcurementCover,
-  "/projects/def-erp-kit": DefErpCover,
+  "/projects/def-erp-decisions": DefErpCover,
   "/projects/def-miniprogram-kit": DefMiniProgramCover,
   "/projects/jobnova-kit": JobNovaCover,
   "/projects/connectnova-kit": ConnectNovaCover,

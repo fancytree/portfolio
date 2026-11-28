@@ -2,6 +2,7 @@
 
 import { type Helpers } from './LiveDemo';
 import LiveShowcase, { type ShowcaseItem } from './LiveShowcase';
+import { lockedSidebar } from './ErpLiveDemo';
 
 /** The role dashboards from the design-system build, one role per step (the role comes from the URL). */
 const page = (role: string) => `/demos/def-design-system/index.html?view=shell&role=${role}`;
@@ -100,6 +101,7 @@ const items: ShowcaseItem[] = [
 export default function DashboardLiveDemo() {
   return (
     <LiveShowcase
+      prepare={lockedSidebar}
       items={items}
       src={page('admin')}
       label="dashboards"

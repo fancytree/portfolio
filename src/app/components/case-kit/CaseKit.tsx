@@ -246,7 +246,7 @@ export function CaseVideo({ src, poster, caption, label, width, height, controls
 }
 
 /** Numbered narrative points, each with a heading and its own explanation. */
-export function CaseSteps({ items }: { items: { title: string; body: string }[] }) {
+export function CaseSteps({ items }: { items: { title: string; body: ReactNode }[] }) {
   return (
     <ol className={styles.steps}>
       {items.map((item, index) => (

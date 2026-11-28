@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
       // retired case pages now land on their current versions
       { source: "/projects/procurement-agent", destination: "/projects/procurement-agent-kit", permanent: false },
       { source: "/projects/procurement-agent-v2", destination: "/projects/procurement-agent-kit", permanent: false },
-      { source: "/projects/def-erp", destination: "/projects/def-erp-kit", permanent: false },
+      { source: "/projects/def-erp", destination: "/projects/def-erp-decisions", permanent: false },
       { source: "/projects/jobnova", destination: "/projects/jobnova-kit", permanent: false },
       { source: "/projects/jobnova-ai-platform", destination: "/projects/jobnova-kit", permanent: false },
       { source: "/projects/jobnova-ai-platform-v2", destination: "/projects/jobnova-kit", permanent: false },

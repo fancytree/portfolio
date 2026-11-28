@@ -11,17 +11,32 @@ import LiveShowcase, { type ShowcaseItem } from './LiveShowcase';
 /** Written before each frame loads, so the ERP opens with its sidebar already collapsed. */
 const COLLAPSED = { 'portfolio-demo:def.sidebar.collapsed': '1' };
 
+/**
+ * The pointer cannot use the left navigation: most pages behind it were never designed for
+ * the demo. The rest of the page stays the visitor's, and scripted clicks still work.
+ */
+function lockNavigation(doc: Document) {
+  doc.querySelector('button[aria-label$="sidebar"],button[title$="sidebar"]')?.closest('aside')?.setAttribute('data-nav-locked', '');
+  const style = doc.createElement('style');
+  style.textContent = 'aside[data-nav-locked],aside[data-nav-locked] *{pointer-events:none!important}';
+  doc.head.appendChild(style);
+}
+
 function collapseSidebar(doc: Document) {
-  doc.querySelector<HTMLElement>('button[aria-label="Collapse sidebar"]')?.click();
+  lockNavigation(doc);
+  doc.querySelector<HTMLElement>('button[aria-label="Collapse sidebar"],button[title="Collapse sidebar"]')?.click();
   const style = doc.createElement('style');
   style.textContent = [
-    'button[aria-label="Collapse sidebar"],button[aria-label="Expand sidebar"]{display:none!important}',
+    'button[aria-label="Collapse sidebar"],button[aria-label="Expand sidebar"],button[title="Collapse sidebar"],button[title="Expand sidebar"]{display:none!important}',
     ':has(> main) > :not(main):not(aside):has(+ main){display:none!important}',
   ].join('');
   doc.head.appendChild(style);
 }
 
 /** The redesigned pages (new design language) from the design-system build. */
+/** Only these steps (zero-based), for a page that places them beside the decision they show. */
+const pick = (all: ShowcaseItem[], steps?: number[]) => (steps ? steps.map((i) => all[i]) : all);
+
 const NEW_SALES = '/demos/def-design-system/index.html?view=product-sales';
 const NEW_ORDER = '/demos/def-design-system/index.html?view=order';
 const pickLabel = (h: Helpers, text: string) => h.all('.menu-pop label').find((l) => l.textContent?.includes(text))?.querySelector<HTMLElement>('button[role="checkbox"]');
@@ -153,10 +168,10 @@ const items: ShowcaseItem[] = [
   },
 ];
 
-export function SalesOrderLiveDemo() {
+export function SalesOrderLiveDemo({ steps }: { steps?: number[] } = {}) {
   return (
     <LiveShowcase
-      items={items}
+      items={pick(items, steps)}
       src={NEW_SALES}
       label="product sales"
       title="DEF ERP — live sales order workflow, demonstration data"
@@ -170,6 +185,12 @@ export function SalesOrderLiveDemo() {
 
 const NEW_PO = '/demos/def-design-system/index.html?view=po';
 const NEW_INBOUND = `${NEW_PO}&stage=inbound`;
+
+/** The redesigned demo with its sidebar collapsed and out of the visitor's reach. */
+export function lockedSidebar(doc: Document) {
+  lockNavigation(doc);
+  collapseNewSidebar(doc);
+}
 
 /** The redesigned demo: collapse its sidebar so the order table gets the full width. */
 export function collapseNewSidebar(doc: Document) {
@@ -355,16 +376,16 @@ export const purchasing: ShowcaseItem[] = [
   },
 ];
 
-export function PurchasingLiveDemo() {
+export function PurchasingLiveDemo({ steps }: { steps?: number[] } = {}) {
   return (
     <LiveShowcase
-      items={purchasing}
+      items={pick(purchasing, steps)}
       src={NEW_PO}
       label="purchasing"
       title="DEF ERP — live purchasing and receiving, demonstration data"
       baseWidth={1440}
       ready="tbody button[aria-expanded]"
-      prepare={collapseNewSidebar}
+      prepare={lockedSidebar}
     />
   );
 }
@@ -458,16 +479,16 @@ const invoicing: ShowcaseItem[] = [
   },
 ];
 
-export function InvoicingLiveDemo() {
+export function InvoicingLiveDemo({ steps }: { steps?: number[] } = {}) {
   return (
     <LiveShowcase
-      items={invoicing}
+      items={pick(invoicing, steps)}
       src={INVOICES}
       label="invoices"
       title="DEF ERP — live invoicing, demonstration data"
       baseWidth={1440}
       ready="tbody tr"
-      prepare={collapseNewSidebar}
+      prepare={lockedSidebar}
     />
   );
 }
@@ -663,7 +684,7 @@ export function StorefrontBuilderLiveDemo() {
       title="DEF ERP — live WeChat mini-program builder and accounts, demonstration data"
       baseWidth={1440}
       ready={PHONE}
-      prepare={collapseNewSidebar}
+      prepare={lockedSidebar}
     />
   );
 }
