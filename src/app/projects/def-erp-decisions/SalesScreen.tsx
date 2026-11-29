@@ -11,6 +11,7 @@ const DECISIONS: Note[] = [
 export default function SalesScreen() {
   return (
     <AnnotatedShot
+      tour="screen"
       src="/img/def-erp/story/sales-screen-multiselect.webp"
       alt="Sales screen: the customer with tier and credit on top, Hold and Resume beside them, a product search open on four shades with their stock, three of them ticked, and an order line marked as oversold."
       notes={DECISIONS}

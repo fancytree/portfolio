@@ -3,10 +3,10 @@ import styles from './UnifiedOperationsDiagram.module.css';
 /** Same canvas and node positions as the legacy map, with connected records. */
 export default function UnifiedOperationsDiagram() {
   return (
-    <div className="case-diagram-scroll" tabIndex={0} role="region" aria-label="Connected ERP architecture; scroll horizontally on small screens">
+    <div className="case-diagram-scroll" tabIndex={0} role="region" aria-label="Connected platform architecture; scroll horizontally on small screens">
       <svg viewBox="0 0 960 600" role="img" aria-labelledby="def-erp-unified-operations-title def-erp-unified-operations-desc">
         <title id="def-erp-unified-operations-title">One source of truth across ordering and operations</title>
-        <desc id="def-erp-unified-operations-desc">The customer storefront uses ERP products and inventory, submits orders directly into shared ERP records, and displays dispatch status and tracking numbers; finance reuses order lines while staff retain payment review and invoice decisions.</desc>
+        <desc id="def-erp-unified-operations-desc">The customer storefront uses the platform’s products and inventory, submits orders directly into shared records, and displays dispatch status and tracking numbers; finance reuses order lines while staff retain payment review and invoice decisions.</desc>
         <defs>
           <marker id="def-unified-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
             <path d="M0 0 L8 4 L0 8 Z" fill="var(--case-copy)" />
@@ -20,7 +20,7 @@ export default function UnifiedOperationsDiagram() {
         </g>
         <g fontFamily="var(--case-font-heading)" fontSize="var(--case-text-14)" fill="var(--case-muted)">
           <text x="40" y="124">CUSTOMER STOREFRONT</text>
-          <text x="688" y="124">SHARED ERP</text>
+          <text x="688" y="124">SHARED PLATFORM</text>
         </g>
 
         {/* Same upper corridor as the broken stock link in the legacy map. */}
@@ -64,12 +64,12 @@ export default function UnifiedOperationsDiagram() {
         <g fill="var(--case-ink)" fontFamily="var(--case-font-body)" fontSize="var(--case-text-18)" fontWeight="var(--case-weight-strong)" textAnchor="middle">
           <text x="152" y="208">Product catalogue</text>
           <text x="480" y="208">Customer ordering</text>
-          <text x="800" y="200">Shared ERP records</text>
+          <text x="800" y="200">Shared records</text>
           <text x="480" y="412">Dispatch visibility</text>
           <text x="800" y="412">Invoice preparation</text>
         </g>
         <g fill="var(--case-muted)" fontFamily="var(--case-font-body)" fontSize="var(--case-text-14)" textAnchor="middle">
-          <text x="152" y="240">ERP-backed products + stock</text>
+          <text x="152" y="240">Shared products + stock</text>
           <text x="480" y="240">Address / delivery / shipping</text>
           <text x="800" y="224">Products / stock / orders</text>
           <text x="800" y="248">Sales / warehouse / finance</text>

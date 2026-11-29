@@ -37,11 +37,11 @@ export type WorkProject = {
 
 export const productProjects: WorkProject[] = [
   {
-    title: 'DEF Beauty ERP',
+    title: 'DEF Beauty Platform',
     category: 'Product / UX Designer',
     time: '2026',
-    tags: ['Enterprise ERP', 'B2B Workflows', 'Design System'],
-    description: 'One ERP for sales, stock, purchasing and finance, with a WeChat storefront on live data.',
+    tags: ['ERP-like Platform', 'B2B Workflows', 'Design System'],
+    description: 'One ERP-like platform for sales, stock, purchasing and finance, with a WeChat storefront on live data.',
     impact: { value: 'Manual → 86%', label: 'self-service via mini-program (1-week sample)' },
     image: '/img/def-erp/def-erp-cover-v5.webp',
     imageFit: 'cover',

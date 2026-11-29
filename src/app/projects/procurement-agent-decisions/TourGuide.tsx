@@ -1,8 +1,9 @@
 'use client';
 
 /**
- * A guided tour of the Procurement Agent case, narrated by Mei's head, with
- * the hair and face of the homepage figure. Same behaviour as MemQ's Inkling tour:
+ * A guided tour of a case, narrated by Mei's head, with the hair and face of the
+ * homepage figure. The Procurement Agent stops are the default; another case passes
+ * its own. Same behaviour as MemQ's Inkling tour:
  * - Yes: it scrolls to each stop, outlines it and types what it says. Pause, skip or
  *   stop at any time; scrolling yourself pauses it too.
  * - No: it ducks to the edge of the screen. Tap it to start.
@@ -17,7 +18,11 @@ import type { Action, Face } from '../../components/guide/headRig';
 import g from './TourGuide.module.css';
 
 /** `face` and `action`: how Mei takes the stop. `dwell`: extra time to watch a live demo or try a control. */
-type Stop = { target: string; text: string; face: Face; action?: Action; dwell?: number };
+export type Stop = {
+  target: string; text: string; face: Face; action?: Action; dwell?: number;
+  /** Keep the whole figure round the frame on screen, so notes beside it can be read. */
+  whole?: boolean;
+};
 
 // Each design: what it does for the buyer, then what it still left them with.
 const STOPS: Stop[] = [
@@ -43,9 +48,6 @@ const STOPS: Stop[] = [
 const GREETING = 'Hi! This Agent drafts purchase orders, then **leaves the decision to the buyer**. I designed it. Quick tour?';
 
 type Phase = 'away' | 'greet' | 'tour' | 'paused' | 'hidden';
-const SEEN_KEY = 'procurement-case-guide';
-/** Set once a tour has been started this visit, so a tap later goes straight back in. */
-const TOURED_KEY = 'procurement-case-guide-toured';
 const TYPE_MS = 22;
 const READ_MS = (text: string) => 1600 + text.length * 38;
 
@@ -81,10 +83,14 @@ const jump = (y: number) => {
   window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior });
 };
 
-function glideTo(el: HTMLElement, still: boolean, done: () => void) {
-  const r = el.getBoundingClientRect();
+function glideTo(el: HTMLElement, whole: boolean, still: boolean, done: () => void) {
   const vh = window.innerHeight;
-  const goal = window.scrollY + r.top - (r.height < vh * 0.6 ? (vh - r.height) / 2.6 : vh * 0.12);
+  const figure = whole ? el.closest('figure')?.getBoundingClientRect() : undefined;
+  // A figure that fits is centred; otherwise the framed part leads.
+  const fits = figure && figure.height < vh;
+  const r = fits ? figure : el.getBoundingClientRect();
+  const room = fits ? (vh - r.height) / 2 : r.height < vh * 0.6 ? (vh - r.height) / 2.6 : vh * 0.12;
+  const goal = window.scrollY + r.top - room;
   const from = window.scrollY;
   const to = Math.max(0, Math.min(goal, document.documentElement.scrollHeight - vh));
   // In a background tab animation frames stop; jump instead of waiting on them.
@@ -105,10 +111,10 @@ function glideTo(el: HTMLElement, still: boolean, done: () => void) {
 
 /** The stop the reader is looking at: the one crossing a line a third of the way
  *  down the screen, or, between stops, the one nearest to that line. */
-function stopHere(): number {
+function stopHere(stops: readonly Stop[]): number {
   const line = window.innerHeight * 0.35;
   let best = 0, bestGap = Infinity;
-  STOPS.forEach((stop, i) => {
+  stops.forEach((stop, i) => {
     const el = document.querySelector<HTMLElement>(`[data-mei-tour="${stop.target}"]`);
     if (!el) return;
     const r = el.getBoundingClientRect();
@@ -120,7 +126,14 @@ function stopHere(): number {
 
 /* ───────────────────────── The guide ───────────────────────── */
 
-export function TourGuide() {
+export function TourGuide({ stops = STOPS, greeting = GREETING, memory = 'procurement-case-guide' }: {
+  stops?: readonly Stop[];
+  greeting?: string;
+  /** Where this visit's answer is kept, so each case greets on its own. */
+  memory?: string;
+} = {}) {
+  /** Set once a tour has been started this visit, so a tap later goes straight back in. */
+  const toured = `${memory}-toured`;
   const [mounted, setMounted] = useState(false);
   const [phase, setPhase] = useState<Phase>('away');
   const [at, setAt] = useState(0);
@@ -143,7 +156,7 @@ export function TourGuide() {
   // Arrive: greet, unless they said not now earlier in this visit.
   useEffect(() => {
     let seen: string | null = null;
-    try { seen = sessionStorage.getItem(SEEN_KEY); } catch { /* private window: greet anyway */ }
+    try { seen = sessionStorage.getItem(memory); } catch { /* private window: greet anyway */ }
     // Told "not now" already: be at the edge from the first frame, no slide in.
     const ready = window.setTimeout(() => {
       setMounted(true);
@@ -156,9 +169,9 @@ export function TourGuide() {
     }, 350);
     const pending = timers.current;
     return () => { window.clearTimeout(ready); window.clearTimeout(arrive); pending.forEach((t) => window.clearTimeout(t)); cancelGlide.current(); };
-  }, []);
+  }, [memory]);
 
-  const remember = (v: string) => { try { sessionStorage.setItem(SEEN_KEY, v); if (v === 'touring') sessionStorage.setItem(TOURED_KEY, '1'); } catch { /* fine */ } };
+  const remember = (v: string) => { try { sessionStorage.setItem(memory, v); if (v === 'touring') sessionStorage.setItem(toured, '1'); } catch { /* fine */ } };
 
   // Look at the stop: where it is on screen, from where she stands.
   const lookAt = useCallback((el: HTMLElement) => {
@@ -173,7 +186,7 @@ export function TourGuide() {
   /** Plays stop `i`: glide there, look, type the line, wait, go on. */
   const play = useCallback((i: number) => {
     clear();
-    const stop = STOPS[i];
+    const stop = stops[i];
     const el = document.querySelector<HTMLElement>(`[data-mei-tour="${stop.target}"]`);
     setAt(i); setTyped(0); setPhase('tour');
     document.querySelectorAll('[data-mei-tour-on]').forEach((n) => n.removeAttribute('data-mei-tour-on'));
@@ -186,24 +199,24 @@ export function TourGuide() {
       if (still) setTyped(length);
       else for (let c = 1; c <= length; c++) later(() => setTyped(c), c * TYPE_MS);
       const read = (still ? 0 : length * TYPE_MS) + READ_MS(plain(stop.text)) + (stop.dwell ?? 0);
-      if (i < STOPS.length - 1) later(() => playNext.current(i + 1), read);
+      if (i < stops.length - 1) later(() => playNext.current(i + 1), read);
       else later(() => { setPhase('hidden'); document.querySelectorAll('[data-mei-tour-on]').forEach((n) => n.removeAttribute('data-mei-tour-on')); setAt(0); }, read + 2500);
     };
     if (!el) { speak(); return; }
     gliding.current = true;
     setMoving(true);
-    cancelGlide.current = glideTo(el, still, speak);
-  }, [still, lookAt]);
+    cancelGlide.current = glideTo(el, Boolean(stop.whole), still, speak);
+  }, [still, lookAt, stops]);
   useEffect(() => { playNext.current = play; }, [play]);
   useEffect(() => { atRef.current = at; }, [at]);
 
   const pause = useCallback(() => {
     clear();
     setMoving(false);
-    setTyped(plain(STOPS[at].text).length);
+    setTyped(plain(stops[at].text).length);
     setPhase('paused');
-  }, [at]);
-  const resume = () => { remember('touring'); play(stopHere()); };
+  }, [at, stops]);
+  const resume = () => { remember('touring'); play(stopHere(stops)); };
   const hide = () => { clear(); setMoving(false); setLook([-0.8, 0]); remember('hidden'); setPhase('hidden'); document.querySelectorAll('[data-mei-tour-on]').forEach((n) => n.removeAttribute('data-mei-tour-on')); };
 
   // Scrolling yourself mid-tour pauses it, so the page is never fought over.
@@ -223,17 +236,17 @@ export function TourGuide() {
     const follow = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const i = stopHere();
+        const i = stopHere(stops);
         if (atRef.current === i) return;
         atRef.current = i;
         setAt(i);
-        setTyped(plain(STOPS[i].text).length);
+        setTyped(plain(stops[i].text).length);
         document.querySelectorAll('[data-mei-tour-on]').forEach((n) => n.removeAttribute('data-mei-tour-on'));
       });
     };
     window.addEventListener('scroll', follow, { passive: true });
     return () => { window.removeEventListener('scroll', follow); cancelAnimationFrame(frame); };
-  }, [phase]);
+  }, [phase, stops]);
 
   // Esc stops the tour.
   useEffect(() => {
@@ -256,7 +269,7 @@ export function TourGuide() {
   const tapGuide = () => {
     if (phase === 'hidden') {
       let touring = false;
-      try { touring = sessionStorage.getItem(SEEN_KEY) === 'touring' || sessionStorage.getItem(TOURED_KEY) === '1'; } catch { /* fine */ }
+      try { touring = sessionStorage.getItem(memory) === 'touring' || sessionStorage.getItem(toured) === '1'; } catch { /* fine */ }
       if (touring) resume();
       else setPhase('greet');
     } else if (phase === 'paused') resume();
@@ -264,7 +277,7 @@ export function TourGuide() {
 
 
   if (!mounted) return null;
-  const stop = STOPS[at];
+  const stop = stops[at];
   const { length } = plain(stop.text);
   const talking = hailing || (phase === 'tour' && typed > 0 && typed < length);
   const face: Face = phase === 'tour' ? stop.face : phase === 'paused' ? 'neutral' : 'smile';
@@ -274,22 +287,22 @@ export function TourGuide() {
       {(phase === 'greet' || phase === 'tour' || phase === 'paused') && (
         <div className={g.bubble} role="dialog" aria-label="Your guide to this case">
           <p>
-            {phase === 'greet' ? <Said text={GREETING} count={GREETING.length} /> : <Said text={stop.text} count={typed} />}
+            {phase === 'greet' ? <Said text={greeting} count={greeting.length} /> : <Said text={stop.text} count={typed} />}
             {phase === 'tour' && typed < length && <span className={g.caret} aria-hidden="true" />}
           </p>
           {phase === 'greet' ? (
             <div className={g.row}>
               <CaseButton variant="text" onClick={hide}>Not now</CaseButton>
-              <CaseButton arrow="none" onClick={() => { remember('touring'); play(stopHere()); }}>Show me</CaseButton>
+              <CaseButton arrow="none" onClick={() => { remember('touring'); play(stopHere(stops)); }}>Show me</CaseButton>
             </div>
           ) : (
             <div className={g.row}>
-              <span className={g.count}>{at + 1} / {STOPS.length}</span>
+              <span className={g.count}>{at + 1} / {stops.length}</span>
               <span className={g.controls}>
                 {phase === 'tour'
                   ? <CaseButton variant="icon" onClick={pause} aria-label="Pause the tour"><Pause aria-hidden="true" /></CaseButton>
                   : <CaseButton variant="icon" onClick={resume} aria-label="Carry on"><Play aria-hidden="true" /></CaseButton>}
-                {at < STOPS.length - 1 && <CaseButton variant="icon" onClick={() => play(at + 1)} aria-label="Next stop"><ChevronRight aria-hidden="true" /></CaseButton>}
+                {at < stops.length - 1 && <CaseButton variant="icon" onClick={() => play(at + 1)} aria-label="Next stop"><ChevronRight aria-hidden="true" /></CaseButton>}
                 <CaseButton variant="icon" onClick={hide} aria-label="Stop the tour"><X aria-hidden="true" /></CaseButton>
               </span>
             </div>

@@ -11,6 +11,7 @@ const DECISIONS: Note[] = [
 export default function InvoiceScreen() {
   return (
     <AnnotatedShot
+      tour="invoice"
       src="/img/def-erp/story/invoice-new.webp"
       alt="New invoice dialog: one customer with three open orders, their lines selected, an order marked as the remainder after an earlier invoice, the invoice total on the right and a Preview invoice button."
       notes={DECISIONS}

@@ -6,7 +6,7 @@ import { productProjects, type WorkProject } from "@/lib/work-projects";
 // Selected Work mirrors the current homepage: the same projects, in the same
 // order, read straight from the site's project data so the two never drift apart.
 // Titles, roles, descriptions and impact numbers are used as written there.
-const FEATURED = ["Procurement Agent", "DEF Beauty ERP", "DEF Mini Program", "JobNova", "MemQ"];
+const FEATURED = ["Procurement Agent", "DEF Beauty Platform", "DEF Mini Program", "JobNova", "MemQ"];
 const EXPERIMENTS = ["Mono", "SenseFlow", "Team HQ", "ConnectNova Sequence", "Milan Site Selection"];
 
 export type RiverProject = {
@@ -131,7 +131,7 @@ export const stages: Stage[] = [
       { value: "5–10 min", label: "per purchase plan, was up to 2 h" },
       { value: "86%", label: "of orders self-placed by customers" },
     ],
-    did: "Researched, designed and built an ERP and an AI procurement agent.",
+    did: "Researched, designed and built an ERP-like platform and an AI procurement agent.",
     methods: ["Workflow observation", "Human-in-the-loop", "AI-assisted development"],
   },
 ];
@@ -214,7 +214,7 @@ export const strategy = {
       },
       {
         src: '/img/strategy/method/design-system-def.webp',
-        alt: 'Typography, semantic colours, spacing, and shape tokens taken from the ERP source.',
+        alt: 'Typography, semantic colours, spacing, and shape tokens taken from the platform’s source.',
         caption: 'Typography, colour, spacing, and shape tokens',
       },
     ],

@@ -12,6 +12,7 @@ const DECISIONS: Note[] = [
 export default function DeliveryScreen() {
   return (
     <AnnotatedShot
+      tour="delivery"
       src="/img/def-erp/story/order-deliveries.webp"
       alt="A partly shipped, paid order on its deliveries tab: items not shipped yet, a New delivery button, and two delivery notes, one for pickup and one by courier."
       notes={DECISIONS}
