@@ -19,6 +19,26 @@ type CaseStudyControlsProps = {
 
 const normalize = (text: string) => text.replace(/\s+/g, ' ').trim();
 
+/**
+ * Says that the page is about to move because the reader asked it to. Live demos put
+ * back any scroll they did not expect, which would otherwise stop a chapter jump at a
+ * demo on the way. Cleared once the page has stopped moving.
+ */
+function announceJump() {
+  const root = document.documentElement;
+  root.dataset.guidedScroll = '';
+  let timer = 0;
+  const settle = () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      window.removeEventListener('scroll', settle);
+      delete root.dataset.guidedScroll;
+    }, 300);
+  };
+  window.addEventListener('scroll', settle, { passive: true });
+  settle();
+}
+
 export default function CaseStudyControls({ navLabels, railKicker = 'Case study', railTitle, backHref, backLabel = 'Back', showProgress = false }: CaseStudyControlsProps) {
   const [items, setItems] = useState<NavItem[]>([]);
   const [activeId, setActiveId] = useState('');
@@ -53,7 +73,9 @@ export default function CaseStudyControls({ navLabels, railKicker = 'Case study'
     const timer = window.setTimeout(() => {
       prepare();
       const target = window.location.hash.startsWith('#case-') ? document.getElementById(decodeURIComponent(window.location.hash.slice(1))) : null;
-      target?.scrollIntoView({ block: 'start' });
+      if (!target) return;
+      announceJump();
+      target.scrollIntoView({ block: 'start' });
     }, 300);
     return () => window.clearTimeout(timer);
   }, [navLabels, railTitle]);
@@ -62,9 +84,15 @@ export default function CaseStudyControls({ navLabels, railKicker = 'Case study'
     const update = () => {
       let current = items[0]?.id ?? '';
       for (const item of items) {
-        if ((document.getElementById(item.id)?.getBoundingClientRect().top ?? Infinity) <= 160) current = item.id;
+        const section = document.getElementById(item.id);
+        if (!section) continue;
+        // A jump rests the chapter at its scroll margin, often a fraction of a pixel below it.
+        const line = Math.max(160, parseFloat(getComputedStyle(section).scrollMarginTop) || 0) + 2;
+        if (section.getBoundingClientRect().top <= line) current = item.id;
       }
-      setActiveId(current);
+      // The last chapter may be too short to ever reach the line.
+      const end = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      setActiveId(end && items.length ? items[items.length - 1].id : current);
     };
     update();
     window.addEventListener('scroll', update, { passive: true });
@@ -76,7 +104,7 @@ export default function CaseStudyControls({ navLabels, railKicker = 'Case study'
   }, [items]);
 
   const chapterLinks = items.map(item => (
-    <a key={item.id} href={`#${item.id}`} aria-current={item.id === activeId ? 'location' : undefined}>
+    <a key={item.id} href={`#${item.id}`} onClick={announceJump} aria-current={item.id === activeId ? 'location' : undefined}>
       <span aria-hidden>{item.index}</span><span>{item.label}</span>
     </a>
   ));
