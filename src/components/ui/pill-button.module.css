@@ -76,6 +76,17 @@
   }
 }
 
+/* An icon on its own: pad all four sides alike. Pulling --px back with
+   margins cannot go below the padding itself, so a tight --py would leave the
+   button wider than tall. */
+.button:has(> .icon:only-child) {
+  padding-inline: var(--py);
+}
+
+.button > .icon:only-child {
+  --edge: 0px;
+}
+
 /* Only the two ends touch the curve. */
 .button > :first-child {
   margin-inline-start: var(--edge);

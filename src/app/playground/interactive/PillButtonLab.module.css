@@ -37,6 +37,11 @@
   opacity: 0;
 }
 
+/* doubled class: has to win over the component's own font-size */
+.button.button {
+  font-size: 28px;
+}
+
 .panel {
   display: grid;
   align-content: start;
@@ -86,7 +91,7 @@ legend.heading {
 
 .segments {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   border: 2px solid var(--river-border-strong);
 }
 
@@ -95,8 +100,12 @@ legend.heading {
   cursor: pointer;
 }
 
-.segment + .segment {
+.segment:nth-child(even) {
   border-left: 2px solid var(--river-border-strong);
+}
+
+.segment:nth-child(n + 3) {
+  border-top: 2px solid var(--river-border-strong);
 }
 
 .segment input {

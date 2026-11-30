@@ -59,9 +59,11 @@ type Props = {
   button: HTMLElement | null;
   // the icon's shape and the button's end share a centre
   concentric: boolean;
+  // out of the way while the button is animating
+  hidden: boolean;
 };
 
-export default function PillButtonGuides({ button, concentric }: Props) {
+export default function PillButtonGuides({ button, concentric, hidden }: Props) {
   const [m, setMeasure] = useState<Measure | null>(null);
 
   useEffect(() => {
@@ -78,7 +80,7 @@ export default function PillButtonGuides({ button, concentric }: Props) {
       resize.disconnect();
       edits.disconnect();
     };
-  }, [button]);
+  }, [button, hidden]);
 
   if (!m) return null;
 
@@ -99,16 +101,18 @@ export default function PillButtonGuides({ button, concentric }: Props) {
   // the right-hand text end carries the labels when both ends are text
   const iconEnd = m.ends.find((end) => end.icon);
   const textEnd = [...m.ends].reverse().find((end) => !end.icon);
+  // an icon on its own is both ends at once: one shape, one centred callout
+  const iconOnly = m.ends.every((end) => end.icon) && !m.gap;
   // the callouts share one row, a little wider than the button and never so
   // narrow that the two meet
   const side = Math.max(6, Math.min(b.left - 48, m.width / 2 - 150));
 
   return (
-    <div className={styles.guides} aria-hidden="true">
+    <div className={styles.guides} data-hidden={hidden || undefined} aria-hidden="true">
       <svg className={styles.drawing}>
         <rect className={styles.frame} x={b.left} y={b.top} width={b.right - b.left} height={height} />
 
-        {m.ends.map((end) => {
+        {m.ends.slice(0, iconOnly ? 1 : 2).map((end) => {
           const left = end.side === 'left';
           const edge = left ? b.left : b.right;
           const inward = left ? 1 : -1;
@@ -150,19 +154,12 @@ export default function PillButtonGuides({ button, concentric }: Props) {
           );
         })}
 
-        {spans.map((span) => (
-          <g key={span.from} className={styles.dimension}>
-            <path d={`M${span.from} ${dim - 7}v14M${span.to} ${dim - 7}v14M${span.from} ${dim}H${span.to}`} />
-            <text x={(span.from + span.to) / 2} y={dim + 24} textAnchor="middle">
-              {px(span.to - span.from)}
-            </text>
-          </g>
-        ))}
+        <Dimensions spans={spans} y={dim} />
       </svg>
 
       <div className={styles.callouts} style={{ left: side, right: side, bottom: `calc(100% - ${b.top - 8}px)` }}>
         {iconEnd && (
-          <div className={styles.callout} data-side={iconEnd.side}>
+          <div className={styles.callout} data-side={iconOnly ? 'center' : iconEnd.side}>
             <span className={styles.badge}>✓ {concentric ? 'Concentric' : 'Even inset'}</span>
             <span className={styles.teal}>
               {px(inset)} all around
@@ -189,4 +186,17 @@ export default function PillButtonGuides({ button, concentric }: Props) {
       </div>
     </div>
   );
+}
+
+type Span = { from: number; to: number };
+
+function Dimensions({ spans, y }: { spans: Span[]; y: number }) {
+  return spans.map((span) => (
+    <g key={span.from} className={styles.dimension}>
+      <path d={`M${span.from} ${y - 7}v14M${span.to} ${y - 7}v14M${span.from} ${y}H${span.to}`} />
+      <text x={(span.from + span.to) / 2} y={y + 24} textAnchor="middle">
+        {Math.round((span.to - span.from) * 10) / 10}
+      </text>
+    </g>
+  ));
 }
