@@ -96,8 +96,8 @@ function LiveInkling({ mood, look, poke, still }: { mood: Mood; look: [number, n
       };
       const tweak = new Array(rig.CHANNEL_COUNT).fill(0);
       const state = rig.createRigState(input.current.mood);
-      // Standing as on the website hero: hands out on the ledge it peeks over.
-      const pose = { level: true, hands: 1, handOutL: -6, handTurnL: 25, handTurnR: 6, tailX: 6, tailY: -26 };
+      // Standing alone (no ledge here), so the hands sit level: the right one mirrors the left.
+      const pose = { level: true, hands: 1, handOutL: -6, handTurnL: 25, handTurnR: -29, tailX: 6, tailY: -26 };
       const solve = (dt: number, isStill: boolean) => {
         const i = input.current;
         return rig.solveRig(state, {
