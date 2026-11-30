@@ -8,7 +8,7 @@ import { MousePointer2, RotateCcw } from 'lucide-react';
 import { interactiveComponents, type InteractiveId } from './interactive';
 import styles from './playground.module.css';
 
-type Props = { component: InteractiveId; aspectRatio?: number; resettable?: boolean };
+type Props = { component: InteractiveId; aspectRatio?: number | 'auto'; resettable?: boolean };
 
 export default function InteractiveStage({ component, aspectRatio = 1, resettable = true }: Props) {
   const [version, setVersion] = useState(0);

@@ -5,6 +5,7 @@ import type { ComponentType } from 'react';
 import BubblePop from './BubblePop';
 import DesignerWorkstation from './DesignerWorkstation';
 import HoldCheckbox from './HoldCheckbox';
+import PillButtonLab from './PillButtonLab';
 import ProjectButton from './ProjectButton';
 import TornMesh from './TornMesh';
 
@@ -14,6 +15,7 @@ export const interactiveComponents = {
   'bubble-pop': BubblePop,
   'project-button': ProjectButton,
   'hold-checkbox': HoldCheckbox,
+  'pill-button': PillButtonLab,
 } satisfies Record<string, ComponentType>;
 
 export type InteractiveId = keyof typeof interactiveComponents;

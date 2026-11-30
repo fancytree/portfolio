@@ -1,0 +1,125 @@
+/* Redlines drawn over the lab's preview. They never take the pointer. */
+
+.guides {
+  --teal: #6cc8c4;
+  --yellow: #e8bd5a;
+  --violet: #a99bf0;
+
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: var(--river-mono);
+  font-size: 11px;
+  line-height: 1.35;
+  transition: opacity 180ms ease-out;
+}
+
+.drawing {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+}
+
+.drawing text {
+  stroke: none;
+  font-size: 11px;
+}
+
+.frame {
+  stroke: #5b8def;
+  stroke-width: 1;
+}
+
+.concentric rect {
+  fill: rgb(108 200 196 / 0.26);
+  stroke: var(--teal);
+  stroke-dasharray: 4 3;
+}
+
+.concentric .inner {
+  fill: none;
+}
+
+.area {
+  fill: rgb(232 189 90 / 0.45);
+}
+
+.corner {
+  stroke: var(--yellow);
+  stroke-dasharray: 4 3;
+}
+
+.optical {
+  stroke: var(--violet);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.radius path {
+  stroke: var(--yellow);
+}
+
+.radius text {
+  fill: var(--yellow);
+  dominant-baseline: middle;
+}
+
+.dimension path {
+  stroke: rgb(255 255 255 / 0.45);
+}
+
+.dimension text {
+  fill: #fff;
+}
+
+.callouts {
+  position: absolute;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.callout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.callout[data-side='right'] {
+  order: 1;
+  margin-left: auto;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.badge {
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgb(74 190 110 / 0.16);
+  color: #5fd286;
+}
+
+/* both callouts keep two lines, so their badges line up */
+.teal,
+.yellow {
+  min-height: 2.7em;
+}
+
+.teal {
+  align-content: end;
+  color: var(--teal);
+}
+
+.yellow {
+  color: var(--yellow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guides {
+    transition: none;
+  }
+}

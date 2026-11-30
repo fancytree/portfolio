@@ -1,0 +1,173 @@
+/* Pill button lab: preview on the left, controls on the right; stacked when the
+   card is narrow. Controls follow the Playground's square, 2px-outlined look. */
+
+.lab {
+  container-type: inline-size;
+}
+
+.body {
+  display: grid;
+}
+
+@container (min-width: 560px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  .panel.panel {
+    border-top: 0;
+    border-left: 2px solid var(--river-border-strong);
+  }
+}
+
+.preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 320px;
+  padding: 24px 16px;
+  background-color: #111317;
+  background-image: radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* pointing at the preview clears the redlines, to see the button on its own */
+.preview:hover > div,
+.preview:has(:focus-visible) > div {
+  opacity: 0;
+}
+
+.panel {
+  display: grid;
+  align-content: start;
+  gap: 22px;
+  /* bottom room for the card's reset and interactive squares */
+  padding: 20px 20px 52px;
+  border-top: 2px solid var(--river-border-strong);
+  background: var(--case-white);
+}
+
+.group {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.group:disabled {
+  opacity: 0.4;
+}
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  font-family: var(--river-mono);
+  font-size: var(--case-text-12);
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* a legend takes no part in its fieldset's grid, so it spaces itself */
+legend.heading {
+  margin-bottom: 10px;
+}
+
+.range {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--river-text);
+  cursor: pointer;
+}
+
+.segments {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 2px solid var(--river-border-strong);
+}
+
+.segment {
+  position: relative;
+  cursor: pointer;
+}
+
+.segment + .segment {
+  border-left: 2px solid var(--river-border-strong);
+}
+
+.segment input {
+  position: absolute;
+  opacity: 0;
+}
+
+.segment span {
+  display: block;
+  padding-block: 7px;
+  font-size: var(--case-text-14);
+  line-height: 1.2;
+  text-align: center;
+}
+
+.segment input:checked + span {
+  background: var(--river-text);
+  color: var(--case-white);
+}
+
+.segment input:focus-visible + span {
+  outline: 2px solid var(--river-border-strong);
+  outline-offset: 3px;
+}
+
+.icons {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.choice {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 10px 2px 8px;
+  border: 2px solid var(--river-border-strong);
+  background: var(--case-white);
+  color: var(--river-text);
+  font: inherit;
+  font-size: var(--case-text-12);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.choice svg {
+  width: 24px;
+  height: 24px;
+}
+
+.choice[aria-pressed='true'] {
+  background: var(--river-text);
+  color: var(--case-white);
+}
+
+.choice:disabled {
+  cursor: default;
+}
+
+.match {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: var(--case-text-14);
+  cursor: pointer;
+}
+
+.match input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--river-text);
+}

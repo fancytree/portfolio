@@ -1,0 +1,86 @@
+/* Optically balanced pill button, after ariakitjs's reel on pill spacing.
+   Everything is derived from --py, --px and the line height, so it keeps its
+   proportions at any font size. */
+.button {
+  --py: 0.5em;
+  --px: 1em;
+  /* radius of a full pill: half of the button's height */
+  --pill: calc(var(--py) + 0.5lh);
+  /* never above --pill, or the label's compensation below overshoots */
+  --r: min(var(--pill-radius, var(--pill)), var(--pill));
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--py) var(--px);
+  /* matches the space above the capital letters, never under --py */
+  gap: max(var(--py), var(--px) - (1lh - 1cap) / 2);
+  border: 0;
+  border-radius: var(--r);
+
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+
+  color: var(--pill-fg, #fff);
+  background: var(--pill-bg, #252831);
+  /* inset shadow, not a border: a border would add 2px and shift the circle */
+  box-shadow: inset 0 0 0 1px var(--pill-line, rgb(255 255 255 / 0.1));
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+
+.button:hover {
+  background: var(--pill-bg-hover, #2e323d);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--pill-focus, #5b8def);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* The icon sits concentric with the round end: --py of space on every side. */
+.icon {
+  --edge: calc(var(--py) - var(--px));
+
+  display: grid;
+  flex: none;
+  width: 1lh;
+  height: 1lh;
+}
+
+.icon > svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* The curve cuts r² × (1 − π/4) out of each corner. Spread over the button's
+   height, that is how much roomier a round end looks than a square one, so the
+   text gets it back as extra space. */
+.label {
+  --edge: calc(var(--r) * (1 - pi / 4));
+}
+
+/* The exact form divides a length by a length. Browsers without that keep the
+   line above, which is identical for a full pill. */
+@supports (width: calc(1px * 1px / 1px)) {
+  .label {
+    --edge: calc(var(--r) * (1 - pi / 4) * var(--r) / var(--pill));
+  }
+}
+
+/* Only the two ends touch the curve. */
+.button > :first-child {
+  margin-inline-start: var(--edge);
+}
+
+.button > :last-child {
+  margin-inline-end: var(--edge);
+}

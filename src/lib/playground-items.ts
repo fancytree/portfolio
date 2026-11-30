@@ -37,8 +37,8 @@ export type PlaygroundInteractive = PlaygroundBase & {
   kind: 'interactive';
   // 对应 src/app/playground/interactive/index.ts 中注册的组件
   component: InteractiveId;
-  // 舞台宽高比，默认 1（正方形）
-  aspectRatio?: number;
+  // 舞台宽高比，默认 1（正方形）；'auto' = 高度跟着内容走
+  aspectRatio?: number | 'auto';
   // 没有状态可重置的组件（比如只是个链接）可以关掉右下角的重置按钮
   resettable?: boolean;
 };
@@ -76,6 +76,13 @@ export const playgroundItems: PlaygroundItem[] = [
     title: 'Design Should Run',
     description: 'Notes on designing in code, with an interactive workstation concept.',
     href: '/playground/design-should-run',
+  },
+  {
+    id: 'interactive-pill-button',
+    kind: 'interactive',
+    component: 'pill-button',
+    aspectRatio: 'auto',
+    wide: true,
   },
   // 顺序即排布顺序：视觉卡片与引用交错放，让每一列都有图也有字、引用不会全挤在下面
   {
