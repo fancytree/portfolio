@@ -36,7 +36,7 @@ function Panel({ screen, start }: { screen: Screen; start: number }) {
       <p className={styles.name}>{screen.name}</p>
       <div className={styles.shot}>
         <div className={styles.canvas}>
-          <Image src={`/img/def-miniprogram/${screen.shot}.webp`} width={width} height={height} alt={`${screen.name}, with design points circled`} sizes="240px" unoptimized />
+          <Image src={`/img/def-miniprogram/${screen.shot}.webp`} width={width} height={height} alt={`${screen.name || 'Next page'}, with design points circled`} sizes="240px" unoptimized />
           {screen.marks.map((m, k) => (
             <span key={m.title} className={`${styles.ring} ${m.cost ? styles.cost : ''} ${m.flip ? styles.flip : ''}`} aria-hidden="true" style={{ left: pct(m.left, 390), top: pct(m.top, points), width: pct(m.width, 390), height: pct(m.height, points) }}>
               <span className={styles.number}>{start + k}</span>

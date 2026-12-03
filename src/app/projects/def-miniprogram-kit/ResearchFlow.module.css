@@ -8,6 +8,7 @@
 .totals strong { margin-right: var(--case-space-4); font-size: var(--case-text-36); font-weight: var(--case-weight-strong); line-height: var(--case-leading-none); font-variant-numeric: tabular-nums; color: var(--case-ink); }
 .research .period { margin-top: var(--case-space-8); text-align: center; font-size: var(--case-text-12); color: var(--case-muted); }
 
+.top { display: flex; flex-direction: column; gap: var(--case-space-32); }
 .orders { display: flex; flex-direction: column; gap: var(--case-space-16); }
 .diagram { width: 100%; height: auto; margin: 0 auto; overflow: visible; }
 .wide { max-width: 57rem; }

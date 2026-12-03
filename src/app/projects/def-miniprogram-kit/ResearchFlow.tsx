@@ -6,6 +6,7 @@ import styles from './ResearchFlow.module.css';
 
 const totals = [
   { value: '7', label: 'merchant interviews' },
+  { value: '2', label: 'sales interviews' },
   { value: '7,354', label: 'orders' },
   { value: '2,886', label: 'items' },
 ];
@@ -44,16 +45,18 @@ export function ResearchFlow() {
 
   return (
     <div ref={root} className={styles.research} data-state={state}>
-      <div>
-        <ul className={styles.totals}>
-          {totals.map((t) => <li key={t.label}><strong>{t.value}</strong> {t.label}</li>)}
-        </ul>
-        <p className={styles.period}>March to August 2026</p>
+      <div className={styles.top} data-mei-tour="research">
+        <div>
+          <ul className={styles.totals}>
+            {totals.map((t) => <li key={t.label}><strong>{t.value}</strong> {t.label}</li>)}
+          </ul>
+          <p className={styles.period}>March to August 2026</p>
+        </div>
+
+        <OrderFlow />
       </div>
 
-      <OrderFlow />
-
-      <div className={styles.solution}>
+      <div className={styles.solution} data-mei-tour="findings">
         <p className={styles.verdict}>Solution: all four asks are about what they already buy, so it gets its own tab, <em>Saved</em>.</p>
         <ul className={styles.asks}>
           {reasons.map((r) => (
