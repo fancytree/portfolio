@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type React from 'react'
 import { CalendarDays, Columns3, ChevronLeft, ChevronRight, Clock3, UserCheck, Zap, Sparkles, AlarmClock, Calendar, ChessQueen, CircleDollarSign, Check, Heart, HouseWifi, Link2, MapPin, Search, ArrowUp, ArrowDown } from 'lucide-react'
 import JnSidebarV2, { readCollapsed, saveCollapsed } from '../../../components/jobs/v2/JnSidebarV2'
@@ -66,8 +66,9 @@ const RANGE_DATA: Record<Range, { submitted: number; delta: number; vs: string; 
   '30d': { submitted: 1547, delta: -3, vs: 'from last month', success: 87 },
   '90d': { submitted: 4210, delta: 21, vs: 'from last quarter', success: 85 },
 }
+// Interview invites trail applications by days, so short ranges convert less (demo data)
 const FUNNEL_DATA: Record<Range, [number, number, number]> = {
-  '3d': [142, 17, 2], '7d': [316, 41, 5], '30d': [1547, 186, 23], '90d': [4210, 497, 71],
+  '3d': [142, 8, 1], '7d': [316, 27, 2], '30d': [1547, 186, 23], '90d': [4210, 598, 94],
 }
 const FUNNEL = [{ label: 'Applied' }, { label: 'Interview' }, { label: 'Offer' }]
 
@@ -195,9 +196,10 @@ function Sparkline({ values, unit }: { values: number[]; unit: string }) {
   )
 }
 
-/** The funnel's height at each stage follows volume (square root, so small stages stay visible) */
-const FUNNEL_MAX = 4210
-const funnelHeights = (fd: readonly number[]) => fd.map(n => 18 + 82 * Math.sqrt(n / FUNNEL_MAX))
+/** The funnel's height at each stage, relative to that period's Applied: the widest stage is
+ *  always full height, so switching periods shows a change in conversion, not in volume.
+ *  Square root, so small stages stay visible. */
+const funnelHeights = (fd: readonly number[]) => fd.map(n => 18 + 82 * Math.sqrt(n / Math.max(1, fd[0])))
 
 function Mark({ name, logo }: { name: string; logo?: string }) {
   const src = logo ?? BRAND_LOGOS[name]
@@ -205,9 +207,23 @@ function Mark({ name, logo }: { name: string; logo?: string }) {
   return src ? <img className="ap-mark" src={src} alt="" /> : <span className="ap-mark ap-mark--init">{name[0]}</span>
 }
 
+/** Time range tabs; a dark thumb slides to the chosen range */
 function RangeSwitch({ value, onChange }: { value: Range; onChange: (r: Range) => void }) {
+  const box = useRef<HTMLDivElement>(null)
+  const [thumb, setThumb] = useState<{ x: number; y: number; w: number; h: number } | null>(null)
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = box.current?.querySelector<HTMLElement>('button.is-active')
+      if (el) setThumb({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight })
+    }
+    measure()
+    document.fonts?.ready.then(measure) // label widths change once the web font loads
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [value])
   return (
-    <div className="ap-range" role="tablist" aria-label="Time range">
+    <div ref={box} className={`ap-range has-thumb${thumb ? ' is-ready' : ''}`} role="tablist" aria-label="Time range">
+      {thumb && <span className="ap-range-thumb" aria-hidden="true" style={{ transform: `translateX(${thumb.x}px)`, top: thumb.y, width: thumb.w, height: thumb.h }} />}
       {RANGES.map(r => (
         <button key={r} role="tab" aria-selected={value === r} className={value === r ? 'is-active' : ''} onClick={() => onChange(r)}>{r}</button>
       ))}
@@ -333,6 +349,16 @@ export default function AutoApplyV2Page() {
   const rd = RANGE_DATA[range]
   const [frange, setFrange] = useState<Range>('30d')
   const fd = FUNNEL_DATA[frange]
+  // Switching range: the funnel draws in toward its centre line, then opens left to right
+  // into the new shape, in step with the numbers counting up below
+  const [squeeze, setSqueeze] = useState(false)
+  const firstRange = useRef(true)
+  useEffect(() => {
+    if (firstRange.current) { firstRange.current = false; return }
+    setSqueeze(true)
+    const t = setTimeout(() => setSqueeze(false), 200)
+    return () => clearTimeout(t)
+  }, [frange])
   const [view, setView] = useState<'applications' | 'inbox'>('applications')
   const [saved, setSaved] = useState<Record<number, boolean>>(() => Object.fromEntries(ITEMS.map(i => [i.id, !!i.saved])))
   const [q, setQ] = useState('')
@@ -535,9 +561,9 @@ export default function AutoApplyV2Page() {
 
               <div className="ap-funnel">
               <div className="ap-funnel-hd"><p className="ap-stat-h"><i />Conversion funnel</p><RangeSwitch value={frange} onChange={setFrange} /></div>
-              <div className="ap-funnel-shape" aria-hidden="true">
+              <div className={`ap-funnel-shape${squeeze ? ' is-squeeze' : ''}`} aria-hidden="true">
                 {FUNNEL.map((st, i) => {
-                  const h = funnelHeights(fd)
+                  const h = funnelHeights(fd).map(x => (squeeze ? x * 0.35 : x))
                   const next = h[i + 1] ?? h[i] * 0.7
                   const a = (100 - h[i]) / 2, b = (100 - next) / 2
                   return <span key={st.label} className={`ap-fseg ap-fseg--${i}`} style={{ clipPath: `polygon(0 ${a}%, 100% ${b}%, 100% ${100 - b}%, 0 ${100 - a}%)` }} />

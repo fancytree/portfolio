@@ -254,6 +254,11 @@
 .ap2-overview .ap-fseg--1 { animation-delay: .08s; }
 .ap2-overview .ap-fseg--2 { animation-delay: .16s; }
 @keyframes ap2-grow { from { transform: scaleX(0); opacity: 0; } }
+/* Range switch: a quick draw-in, then each stage opens in turn (Applied, Interview, Offer) */
+.ap2-overview .ap-fseg--1 { transition-delay: .08s; }
+.ap2-overview .ap-fseg--2 { transition-delay: .16s; }
+.ap2-overview .ap-funnel-shape.is-squeeze .ap-fseg { transition: clip-path .2s cubic-bezier(.4, 0, 1, 1); transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { .ap2-overview .ap-fseg { transition: none !important; animation: none !important; } }
 @media (prefers-reduced-motion: reduce) {
   .ap2-overview > .ap-stats > *, .ap2-overview > .ap2-auto, .ap2-delta, .ap2-overview .ap-fseg { animation: none; transition: none; }
 }
@@ -271,3 +276,12 @@
 .ap2-overview .ap-stat:nth-child(2) .ap-stat-row { padding-top: 10px; }
 @media (prefers-reduced-motion: reduce) { .ap2-spark-area, .ap2-spark-line, .ap2-spark-dot { animation: none; transition: none; } }
 .ap2-overview .ap-funnel-legend em { white-space: nowrap; }
+
+/* Time range tabs: the dark thumb slides between ranges; the labels sit above it */
+.ap-range.has-thumb { position: relative; }
+.ap-range-thumb { position: absolute; top: 0; left: 0; border-radius: 40px; background: #010214; transition: transform .35s cubic-bezier(.22, 1, .36, 1), width .35s cubic-bezier(.22, 1, .36, 1); }
+.ap-range.has-thumb button { position: relative; z-index: 1; transition: color .25s; }
+.ap-range.has-thumb.is-ready button.is-active { background: transparent; }
+.ap-range button:focus { outline: none; }
+.ap-range button:focus-visible { outline: 2px solid #010214; outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { .ap-range-thumb { transition: none; } }
